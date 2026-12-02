@@ -50,3 +50,5 @@ for fitness in Fitness_List:
 
 
 print("\nFitness tracking completed successfully!")
+
+
