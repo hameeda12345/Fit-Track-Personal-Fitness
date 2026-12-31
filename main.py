@@ -4,18 +4,28 @@ from datetime import datetime
 import csv
 import json
 import pandas as pd
+import matplotlib.pyplot as plt
 
 
-# File names
+# ==========================================
+# 1. FILE NAMES
+# ==========================================
+
 JSON_FILE = "fitness.json"
 CSV_FILE = "fitness.csv"
 
 
-# Lambda function
+# ==========================================
+# 2. LAMBDA FUNCTION
+# ==========================================
+
 calculate_average = lambda total, count: total / count
 
 
-# Dataclass
+# ==========================================
+# 3. DATACLASS
+# ==========================================
+
 @dataclass
 class Fitness:
     date: str
@@ -28,9 +38,11 @@ class Fitness:
     status: str
 
 
-# Function to accept valid numbers
-def get_number(message, number_type=float):
+# ==========================================
+# 4. INPUT VALIDATION FUNCTIONS
+# ==========================================
 
+def get_number(message, number_type=float):
     while True:
         try:
             value = number_type(input(message))
@@ -44,51 +56,44 @@ def get_number(message, number_type=float):
             print("Invalid input! Enter a valid number.")
 
 
-# Function to validate date
 def get_date():
-
     while True:
-        date = input("Enter Date (DD-MM-YYYY): ")
+        date = input("Enter Date (DD-MM-YYYY): ").strip()
 
         try:
             datetime.strptime(date, "%d-%m-%Y")
             return date
-
         except ValueError:
-            print("Invalid date format!")
+            print("Invalid date format! Use DD-MM-YYYY.")
 
 
-# Function to calculate fitness status
 def get_status(steps):
-
     if steps >= 10000:
         return "Good Fitness"
-
     elif steps >= 5000:
         return "Moderate Fitness"
-
     else:
         return "Increase Physical Activity"
 
 
-# Function to save fitness records in JSON
-def save_json(records):
+# ==========================================
+# 5. JSON FILE HANDLING
+# ==========================================
 
+def save_json(records):
     try:
         fitness_data = [asdict(fitness) for fitness in records]
 
         with open(JSON_FILE, "w") as file:
             json.dump(fitness_data, file, indent=4)
 
-        print("Fitness records saved in JSON successfully!")
+        print("Fitness records saved successfully!")
 
     except OSError as error:
         print("Error saving JSON file:", error)
 
 
-# Function to load fitness records from JSON
 def load_json():
-
     try:
         with open(JSON_FILE, "r") as file:
             fitness_data = json.load(file)
@@ -100,11 +105,10 @@ def load_json():
             records.append(fitness)
 
         print("Fitness records loaded successfully!")
-
         return records
 
     except FileNotFoundError:
-        print("No existing JSON file found. Starting new records.")
+        print("No existing JSON file found.")
         return []
 
     except (json.JSONDecodeError, TypeError, KeyError) as error:
@@ -112,39 +116,27 @@ def load_json():
         return []
 
 
-# Function to add fitness record
-def add_fitness(records):
+# ==========================================
+# 6. FITNESS MANAGEMENT FUNCTIONS
+# ==========================================
 
+def add_fitness(records):
     print("\n--- ADD FITNESS DETAILS ---")
 
     date = get_date()
 
-    # Check duplicate date
     for fitness in records:
-
         if fitness.date == date:
-            print("Fitness record already exists for this date!")
+            print("Record already exists for this date!")
             return
 
     daily_activity = input("Enter Daily Activity: ").strip()
-
     workout_name = input("Enter Workout Name: ").strip()
 
-    workout_duration = get_number(
-        "Enter Workout Duration (minutes): "
-    )
-
-    steps = get_number(
-        "Enter Total Steps: ", int
-    )
-
-    calories_burned = get_number(
-        "Enter Calories Burned: "
-    )
-
-    sleep_hours = get_number(
-        "Enter Sleep Hours: "
-    )
+    workout_duration = get_number("Enter Workout Duration: ")
+    steps = get_number("Enter Total Steps: ", int)
+    calories_burned = get_number("Enter Calories Burned: ")
+    sleep_hours = get_number("Enter Sleep Hours: ")
 
     status = get_status(steps)
 
@@ -160,15 +152,12 @@ def add_fitness(records):
     )
 
     records.append(fitness)
-
     save_json(records)
 
-    print("\nFitness record added successfully!")
+    print("Fitness record added successfully!")
 
 
-# Function to display one fitness record
 def display_fitness(fitness):
-
     print("\nDate:", fitness.date)
     print("Daily Activity:", fitness.daily_activity)
     print("Workout Name:", fitness.workout_name)
@@ -177,102 +166,75 @@ def display_fitness(fitness):
     print("Calories Burned:", fitness.calories_burned)
     print("Sleep Hours:", fitness.sleep_hours)
     print("Fitness Status:", fitness.status)
+    print("-" * 45)
 
-    print("-" * 50)
 
-
-# Function to view all fitness records
 def view_fitness(records):
-
     print("\n--- ALL FITNESS RECORDS ---")
 
     if not records:
-        print("No fitness records available.")
+        print("No records available.")
         return
 
     for fitness in records:
         display_fitness(fitness)
 
 
-# Function to search fitness record
 def search_fitness(records):
-
-    date = input("\nEnter Date to Search: ").strip()
+    date = input("Enter Date to Search: ").strip()
 
     for fitness in records:
-
         if fitness.date == date:
-            print("\nFitness Record Found!")
+            print("Fitness Record Found!")
             display_fitness(fitness)
             return
 
     print("Fitness record not found.")
 
 
-# Function to update fitness record
 def update_fitness(records):
-
-    date = input("\nEnter Date to Update: ").strip()
+    date = input("Enter Date to Update: ").strip()
 
     for fitness in records:
-
         if fitness.date == date:
 
-            print("\nFitness Record Found!")
             print("Enter Updated Details:")
 
             new_date = get_date()
 
-            # Check duplicate date
             for record in records:
-
                 if record != fitness and record.date == new_date:
                     print("Another record already exists for this date!")
                     return
 
             fitness.daily_activity = input("Enter Daily Activity: ").strip()
-
             fitness.workout_name = input("Enter Workout Name: ").strip()
 
             fitness.workout_duration = get_number(
-                "Enter Workout Duration (minutes): "
+                "Enter Workout Duration: "
             )
 
-            fitness.steps = get_number(
-                "Enter Total Steps: ", int
-            )
-
-            fitness.calories_burned = get_number(
-                "Enter Calories Burned: "
-            )
-
-            fitness.sleep_hours = get_number(
-                "Enter Sleep Hours: "
-            )
+            fitness.steps = get_number("Enter Total Steps: ", int)
+            fitness.calories_burned = get_number("Enter Calories Burned: ")
+            fitness.sleep_hours = get_number("Enter Sleep Hours: ")
 
             fitness.date = new_date
-
             fitness.status = get_status(fitness.steps)
 
             save_json(records)
 
-            print("\nFitness record updated successfully!")
+            print("Fitness record updated successfully!")
             return
 
     print("Fitness record not found.")
 
 
-# Function to delete fitness record
 def delete_fitness(records):
-
-    date = input("\nEnter Date to Delete: ").strip()
+    date = input("Enter Date to Delete: ").strip()
 
     for fitness in records:
-
         if fitness.date == date:
-
             records.remove(fitness)
-
             save_json(records)
 
             print("Fitness record deleted successfully!")
@@ -281,9 +243,11 @@ def delete_fitness(records):
     print("Fitness record not found.")
 
 
-# Function to display weekly summary
-def weekly_summary(records):
+# ==========================================
+# 7. DATA PROCESSING FUNCTIONS
+# ==========================================
 
+def weekly_summary(records):
     if not records:
         print("No fitness records available.")
         return
@@ -291,31 +255,17 @@ def weekly_summary(records):
     total_days = len(records)
 
     total_steps = sum(fitness.steps for fitness in records)
-
-    total_calories = sum(
-        fitness.calories_burned for fitness in records
-    )
-
-    total_workout = sum(
-        fitness.workout_duration for fitness in records
-    )
-
-    total_sleep = sum(
-        fitness.sleep_hours for fitness in records
-    )
+    total_calories = sum(fitness.calories_burned for fitness in records)
+    total_workout = sum(fitness.workout_duration for fitness in records)
+    total_sleep = sum(fitness.sleep_hours for fitness in records)
 
     average_steps = calculate_average(total_steps, total_days)
-
     average_calories = calculate_average(total_calories, total_days)
-
     average_sleep = calculate_average(total_sleep, total_days)
 
-    highest_fitness = max(
-        records,
-        key=lambda fitness: fitness.steps
-    )
+    highest_fitness = max(records, key=lambda fitness: fitness.steps)
 
-    print("\n--- WEEKLY FITNESS SUMMARY ---")
+    print("\n--- FITNESS SUMMARY ---")
 
     print("Total Tracking Days:", total_days)
     print("Total Steps:", total_steps)
@@ -335,9 +285,7 @@ def weekly_summary(records):
     print("Highest Steps:", highest_fitness.steps)
 
 
-# Function to display good fitness days
 def good_fitness_days(records):
-
     result = [
         fitness.date
         for fitness in records
@@ -347,19 +295,34 @@ def good_fitness_days(records):
     print("\n--- GOOD FITNESS DAYS ---")
 
     if result:
-
         for date in result:
             print(date)
-
     else:
         print("No good fitness days found.")
 
 
-# Function to export fitness records to CSV
-def export_csv(records):
-
+def display_fitness_status(records):
     if not records:
-        print("No fitness records available to export.")
+        print("No fitness records available.")
+        return
+
+    print("\n--- FITNESS STATUS DETAILS ---")
+
+    for fitness in records:
+        print(
+            fitness.date,
+            "| Steps:", fitness.steps,
+            "| Status:", fitness.status
+        )
+
+
+# ==========================================
+# 8. CSV FILE HANDLING
+# ==========================================
+
+def export_csv(records):
+    if not records:
+        print("No records available to export.")
         return
 
     try:
@@ -377,7 +340,6 @@ def export_csv(records):
             ]
 
             writer = csv.DictWriter(file, fieldnames=fieldnames)
-
             writer.writeheader()
 
             for fitness in records:
@@ -395,62 +357,324 @@ def export_csv(records):
 
                 writer.writerow(record)
 
-        print("Fitness dataset exported to CSV successfully!")
+        print("CSV file created successfully!")
 
     except OSError as error:
-        print("Error exporting CSV file:", error)
+        print("Error exporting CSV:", error)
 
 
-# Function to read and display CSV using Pandas
 def view_csv_dataset():
-
     try:
         df = pd.read_csv(CSV_FILE)
 
-        print("\n--- FITNESS DATASET FROM CSV ---")
+        print("\n--- CSV DATASET ---")
         print(df)
 
-        print("\nDataset Information:")
-        print("Total Records:", len(df))
+        print("\nTotal Records:", len(df))
         print("Total Columns:", len(df.columns))
-
-        print("\nColumn Names:")
-        print(df.columns.tolist())
+        print("Column Names:", df.columns.tolist())
 
     except FileNotFoundError:
         print("CSV file not found. Export the dataset first.")
 
     except (pd.errors.EmptyDataError, pd.errors.ParserError) as error:
-        print("Error reading CSV file:", error)
+        print("Error reading CSV:", error)
 
 
-# Function to read and display JSON using Pandas
 def view_json_dataset():
-
     try:
         df = pd.read_json(JSON_FILE)
 
-        print("\n--- FITNESS DATASET FROM JSON ---")
+        print("\n--- JSON DATASET ---")
         print(df)
 
-        print("\nDataset Information:")
-        print("Total Records:", len(df))
+        print("\nTotal Records:", len(df))
         print("Total Columns:", len(df.columns))
-
-        print("\nColumn Names:")
-        print(df.columns.tolist())
+        print("Column Names:", df.columns.tolist())
 
     except FileNotFoundError:
         print("JSON file not found.")
 
     except (ValueError, TypeError) as error:
-        print("Error reading JSON file:", error)
+        print("Error reading JSON:", error)
 
 
-# Main function
+# ==========================================
+# 9. DATA VISUALIZATION FUNCTIONS
+# ==========================================
+
+# LINE CHART
+def steps_line_chart(records):
+
+    if not records:
+        print("No fitness records available.")
+        return
+
+    df = pd.DataFrame([asdict(fitness) for fitness in records])
+
+    df = df[["date", "steps"]]
+    df = df.dropna()
+
+    if df.empty:
+        print("No complete data available.")
+        return
+
+    df["date"] = pd.to_datetime(
+        df["date"],
+        format="%d-%m-%Y"
+    )
+
+    df = df.sort_values("date")
+
+    plt.figure(figsize=(9, 5))
+
+    plt.plot(
+        df["date"],
+        df["steps"],
+        marker="o",
+        label="Daily Steps"
+    )
+
+    plt.title("Daily Steps Progress")
+    plt.xlabel("Date")
+    plt.ylabel("Number of Steps")
+    plt.grid(True)
+    plt.legend()
+    plt.tight_layout()
+    plt.show()
+
+
+# BAR CHART
+def steps_bar_chart(records):
+
+    if not records:
+        print("No fitness records available.")
+        return
+
+    df = pd.DataFrame([asdict(fitness) for fitness in records])
+
+    df = df[["date", "steps"]]
+    df = df.dropna()
+
+    if df.empty:
+        print("No complete data available.")
+        return
+
+    df = df.sort_values("date")
+
+    plt.figure(figsize=(9, 5))
+
+    plt.bar(
+        df["date"],
+        df["steps"],
+        edgecolor="black"
+    )
+
+    plt.title("Daily Steps Comparison")
+    plt.xlabel("Date")
+    plt.ylabel("Number of Steps")
+    plt.xticks(rotation=45)
+    plt.grid(axis="y")
+    plt.tight_layout()
+    plt.show()
+
+
+# PIE CHART
+def workout_pie_chart(records):
+
+    if not records:
+        print("No fitness records available.")
+        return
+
+    df = pd.DataFrame([asdict(fitness) for fitness in records])
+
+    df = df[["date", "workout_duration"]]
+    df = df.dropna()
+
+    df = df[df["workout_duration"] > 0]
+
+    if df.empty:
+        print("No workout data available.")
+        return
+
+    plt.figure(figsize=(7, 7))
+
+    plt.pie(
+        df["workout_duration"],
+        labels=df["date"],
+        autopct="%1.1f%%",
+        startangle=90
+    )
+
+    plt.title("Workout Duration Distribution")
+    plt.tight_layout()
+    plt.show()
+
+
+# HISTOGRAM
+def steps_histogram(records):
+
+    if not records:
+        print("No fitness records available.")
+        return
+
+    df = pd.DataFrame([asdict(fitness) for fitness in records])
+
+    df = df[["steps"]]
+    df = df.dropna()
+
+    if df.empty:
+        print("No steps data available.")
+        return
+
+    plt.figure(figsize=(8, 5))
+
+    plt.hist(
+        df["steps"],
+        bins=5,
+        edgecolor="black"
+    )
+
+    plt.title("Distribution of Daily Steps")
+    plt.xlabel("Number of Steps")
+    plt.ylabel("Number of Days")
+    plt.grid(axis="y")
+    plt.tight_layout()
+    plt.show()
+
+
+# ==========================================
+# 10. SUBMENUS
+# ==========================================
+
+def fitness_management_menu(records):
+
+    while True:
+        print("\n--- FITNESS MANAGEMENT ---")
+        print("1. Add Fitness Details")
+        print("2. View All Records")
+        print("3. Search Record")
+        print("4. Update Record")
+        print("5. Delete Record")
+        print("6. Back")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            add_fitness(records)
+        elif choice == "2":
+            view_fitness(records)
+        elif choice == "3":
+            search_fitness(records)
+        elif choice == "4":
+            update_fitness(records)
+        elif choice == "5":
+            delete_fitness(records)
+        elif choice == "6":
+            break
+        else:
+            print("Invalid choice!")
+
+
+def data_management_menu(records):
+
+    while True:
+        print("\n--- DATA MANAGEMENT ---")
+        print("1. Export CSV")
+        print("2. View CSV Dataset")
+        print("3. View JSON Dataset")
+        print("4. Back")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            export_csv(records)
+        elif choice == "2":
+            view_csv_dataset()
+        elif choice == "3":
+            view_json_dataset()
+        elif choice == "4":
+            break
+        else:
+            print("Invalid choice!")
+
+
+def data_processing_menu(records):
+
+    while True:
+        print("\n--- DATA PROCESSING ---")
+        print("1. Display Fitness Status")
+        print("2. Weekly Fitness Summary")
+        print("3. Back")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            display_fitness_status(records)
+        elif choice == "2":
+            weekly_summary(records)
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice!")
+
+
+def data_visualization_menu(records):
+
+    while True:
+        print("\n--- DATA VISUALIZATION ---")
+        print("1. Line Chart")
+        print("2. Bar Chart")
+        print("3. Pie Chart")
+        print("4. Histogram")
+        print("5. Back")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            steps_line_chart(records)
+        elif choice == "2":
+            steps_bar_chart(records)
+        elif choice == "3":
+            workout_pie_chart(records)
+        elif choice == "4":
+            steps_histogram(records)
+        elif choice == "5":
+            break
+        else:
+            print("Invalid choice!")
+
+
+def fitness_reports_menu(records):
+
+    while True:
+        print("\n--- FITNESS SUMMARY AND REPORTS ---")
+        print("1. Weekly Fitness Summary")
+        print("2. Good Fitness Days")
+        print("3. Complete Fitness Report")
+        print("4. Back")
+
+        choice = input("Enter your choice: ").strip()
+
+        if choice == "1":
+            weekly_summary(records)
+        elif choice == "2":
+            good_fitness_days(records)
+        elif choice == "3":
+            weekly_summary(records)
+            good_fitness_days(records)
+        elif choice == "4":
+            break
+        else:
+            print("Invalid choice!")
+
+
+# ==========================================
+# 11. MAIN FUNCTION
+# ==========================================
+
 def main():
 
-    # Load previous fitness records
     records = load_json()
 
     while True:
@@ -460,58 +684,41 @@ def main():
         print("           Personal Fitness Tracker")
         print("=" * 55)
 
-        print("1. Add Daily Fitness Details")
-        print("2. View All Fitness Records")
-        print("3. Search Fitness Record by Date")
-        print("4. Update Fitness Record")
-        print("5. Delete Fitness Record")
-        print("6. Display Weekly Fitness Summary")
-        print("7. Display Good Fitness Days")
-        print("8. Export Fitness Dataset to CSV")
-        print("9. View CSV Dataset using Pandas")
-        print("10. View JSON Dataset using Pandas")
-        print("11. Exit")
+        print("1. Fitness Management")
+        print("2. Data Management")
+        print("3. Data Processing")
+        print("4. Data Visualization")
+        print("5. Fitness Summary and Reports")
+        print("6. Exit")
 
         choice = input("\nEnter your choice: ").strip()
 
         if choice == "1":
-            add_fitness(records)
+            fitness_management_menu(records)
 
         elif choice == "2":
-            view_fitness(records)
+            data_management_menu(records)
 
         elif choice == "3":
-            search_fitness(records)
+            data_processing_menu(records)
 
         elif choice == "4":
-            update_fitness(records)
+            data_visualization_menu(records)
 
         elif choice == "5":
-            delete_fitness(records)
+            fitness_reports_menu(records)
 
         elif choice == "6":
-            weekly_summary(records)
-
-        elif choice == "7":
-            good_fitness_days(records)
-
-        elif choice == "8":
-            export_csv(records)
-
-        elif choice == "9":
-            view_csv_dataset()
-
-        elif choice == "10":
-            view_json_dataset()
-
-        elif choice == "11":
-            print("\nThank you for using Fit-Track!")
+            print("Thank you for using Fit-Track!")
             break
 
         else:
-            print("Invalid choice! Please select 1 to 11.")
+            print("Invalid choice! Please select 1 to 6.")
 
 
-# Program execution
+# ==========================================
+# 12. PROGRAM EXECUTION
+# ==========================================
+
 if __name__ == "__main__":
     main()
